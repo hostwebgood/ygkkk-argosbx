@@ -853,6 +853,17 @@ cat >> "$HOME/agsbx/xr.json" <<EOF
     "rules": [
       {
         "type": "field",
+        "domain": [
+          "geosite:reddit",
+          "domain:reddit.com",
+          "domain:redd.it",
+          "domain:redditmedia.com",
+          "domain:redditstatic.com"
+        ],
+        "outboundTag": "warp-out"
+      },
+      {
+        "type": "field",
         "ip": [ ${xip} ],
         "network": "tcp,udp",
         "outboundTag": "${x1outtag}"
@@ -997,7 +1008,7 @@ ins(){
 if [ "$hyp" != yes ] && [ "$tup" != yes ] && [ "$anp" != yes ] && [ "$arp" != yes ] && [ "$ssp" != yes ]; then
 installxray
 xrsbvm
-xrsbso
+#xrsbso
 warpsx
 xrsbout
 hyp="hyptargo"; tup="tuptargo"; anp="anptargo"; arp="arptargo"; ssp="ssptargo"
