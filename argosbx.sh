@@ -945,7 +945,7 @@ cat >> "$HOME/agsbx/sb.json" <<EOF
           "redditmail.com",
           "imgur.com",
           "imgurinc.com"
-        ],
+        ]
         "outbound": "warp-out"
        },
        {
