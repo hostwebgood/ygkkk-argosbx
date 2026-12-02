@@ -959,8 +959,7 @@ cat >> "$HOME/agsbx/sb.json" <<EOF
         "ip_cidr": [ ${sip} ],         
         "outbound": "${s1outtag}"
       }
-    ],
-    "final": "${s2outtag}"
+    ]
   }
 }
 EOF
