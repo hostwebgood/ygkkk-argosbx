@@ -937,6 +937,9 @@ cat >> "$HOME/agsbx/sb.json" <<EOF
   "route": {
     "rules": [
        {
+          "action": "sniff"
+        },
+       {
         "domain_suffix": [
           "reddit.com",
           "redd.it",
@@ -945,12 +948,9 @@ cat >> "$HOME/agsbx/sb.json" <<EOF
           "redditmail.com",
           "imgur.com",
           "imgurinc.com"
-        ]
+        ],
         "outbound": "warp-out"
        },
-       {
-          "action": "sniff"
-        },
        {
         "action": "resolve",
          "strategy": "${sbyx}"
