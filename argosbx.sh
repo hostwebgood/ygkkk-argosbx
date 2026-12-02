@@ -853,16 +853,6 @@ cat >> "$HOME/agsbx/xr.json" <<EOF
     "rules": [
       {
         "type": "field",
-        "domain": [
-          "domain:reddit.com",
-          "domain:redd.it",
-          "domain:redditmedia.com",
-          "domain:redditstatic.com"
-        ],
-        "outboundTag": "warp-out"
-      },
-      {
-        "type": "field",
         "ip": [ ${xip} ],
         "network": "tcp,udp",
         "outboundTag": "${x1outtag}"
@@ -947,6 +937,18 @@ cat >> "$HOME/agsbx/sb.json" <<EOF
   "route": {
     "rules": [
        {
+        "domain_suffix": [
+          "reddit.com",
+          "redd.it",
+          "redditmedia.com",
+          "redditstatic.com",
+          "redditmail.com",
+          "imgur.com",
+          "imgurinc.com"
+        ],
+        "outbound": "warp-out"
+       },
+       {
           "action": "sniff"
         },
        {
@@ -1021,7 +1023,7 @@ else
 installsb
 installxray
 xrsbvm
-xrsbso
+#xrsbso
 warpsx
 xrsbout
 fi
