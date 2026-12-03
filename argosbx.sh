@@ -1041,6 +1041,7 @@ else
 installsb
 installxray
 xrsbvm
+xrsbso
 warpsx
 xrsbout
 fi
