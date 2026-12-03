@@ -63,6 +63,20 @@ echo "Argosbx一键无交互小钢炮脚本💣"
 echo "版本：Forked from V26.5.10 Mod V26.6.6 V26.10.18 V26.11.12"
 echo "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
 hostname=$(uname -a | awk '{print $2}')
+cpu_model=$(awk -F: '/model name/ {name=$2} END {print name}' /proc/cpuinfo | sed 's/^[ \t]*//')
+if [ -z "$cpu_model" ]; then
+    cpu_model=$(lscpu | awk -F: '/Model name|型号名称/ {print $2}' | sed 's/^[ \t]*//' | head -n 1)
+fi
+[ -z "$cpu_model" ] && cpu_model="未知型号"
+cpu_cores=$(nproc)
+cpu_freq=$(awk -F: '/cpu MHz/ {freq=$2} END {print freq}' /proc/cpuinfo | sed 's/^[ \t]*//')
+if [ -z "$cpu_freq" ] && [ -f /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq ]; then
+    cpu_freq=$(awk '{printf "%.2f", $1/1000}' /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq)
+fi
+[ -z "$cpu_freq" ] && cpu_freq="未知 (部分虚拟化环境不暴露频率)" || cpu_freq="${cpu_freq} MHz"
+cpu_cache=$(awk -F: '/cache size/ {cache=$2} END {print cache}' /proc/cpuinfo | sed 's/^[ \t]*//')
+[ -z "$cpu_cache" ] && cpu_cache="未知"
+aes_support=$(grep -qi 'aes' /proc/cpuinfo && echo -e "支持" || echo "不支持")
 if [[ -n $(sysctl net.ipv4.tcp_congestion_control 2>/dev/null | awk -F ' ' '{print $3}') ]]; then
 bbr=`sysctl net.ipv4.tcp_congestion_control | awk -F ' ' '{print $3}'`
 elif [[ -n $(ping 10.0.0.2 -c 2 | grep ttl) ]]; then
@@ -128,7 +142,7 @@ fi
 v4v6
 if echo "$v6" | grep -q '^2a09' || echo "$v4" | grep -q '^104.28'; then
 s1outtag=direct; s2outtag=direct; x1outtag=direct; x2outtag=direct; xip='"::/0", "0.0.0.0/0"'; sip='"::/0", "0.0.0.0/0"'; wap=warpargo
-echo; echo "提示：已启用WARP出站，请注意节点链接中IP的正确性！"
+echo; echo "提示：已启用WARP出站，请注意节点链接中IP是否正确！"
 else
 if [ "$wap" != yes ]; then
 s1outtag=direct; s2outtag=direct; x1outtag=direct; x2outtag=direct; xip='"::/0", "0.0.0.0/0"'; sip='"::/0", "0.0.0.0/0"'; wap=warpargo
@@ -476,7 +490,6 @@ else
 vlp=vlptargo
 fi
 }
-
 installsb(){
 echo
 echo "=========启用Sing-box内核========="
@@ -700,7 +713,6 @@ else
 ssp=ssptargo
 fi
 }
-
 xrsbvm(){
 if [ -n "$vmp" ]; then
 vmp=vmpt
@@ -857,6 +869,11 @@ cat >> "$HOME/agsbx/xr.json" <<EOF
         "ip": [ ${xip} ],
         "network": "tcp,udp",
         "outboundTag": "${x1outtag}"
+      },
+      {
+        "type": "field",
+        "network": "tcp,udp",
+        "outboundTag": "${x2outtag}"
       }
     ]
   }
@@ -1010,6 +1027,7 @@ ins(){
 if [ "$hyp" != yes ] && [ "$tup" != yes ] && [ "$anp" != yes ] && [ "$arp" != yes ] && [ "$ssp" != yes ]; then
 installxray
 xrsbvm
+xrsbso
 warpsx
 xrsbout
 hyp="hyptargo"; tup="tuptargo"; anp="anptargo"; arp="arptargo"; ssp="ssptargo"
@@ -1024,7 +1042,6 @@ else
 installsb
 installxray
 xrsbvm
-xrsbso
 warpsx
 xrsbout
 fi
@@ -1683,10 +1700,15 @@ echo
 echo "------------------------系统信息--------------------------"
 echo "系统版本：$op"
 echo "内核版本: $version"
-echo "CPU架构：$cpu"
-echo "虚拟化类型: $vi"
-echo "拥塞控制算法: $bbr"
-echo "队列调度算法: $qdisc"
+echo "系统虚拟化类型: $vi"
+echo "CPU 型号: ${cpu_model}"
+echo "CPU 架构：$cpu"
+echo "CPU 逻辑核心数: ${cpu_cores} 核"
+echo "CPU 当前主频: ${cpu_freq}"
+echo "CPU 缓存大小: ${cpu_cache}"
+echo "CPU AES-NI 指令支持: ${aes_support}"
+echo "网络拥塞控制算法: $bbr"
+echo "网络队列调度算法: $qdisc"
 echo "---------------------------------------------------------"
 echo
 echo "正在安装Argosbx脚本…………" && sleep 1
