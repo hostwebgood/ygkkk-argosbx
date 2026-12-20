@@ -77,6 +77,26 @@ fi
 cpu_cache=$(awk -F: '/cache size/ {cache=$2} END {print cache}' /proc/cpuinfo | sed 's/^[ \t]*//')
 [ -z "$cpu_cache" ] && cpu_cache="未知"
 aes_support=$(grep -qi 'aes' /proc/cpuinfo && echo -e "支持" || echo "不支持")
+MEM_TOTAL=$(free -m | awk '/Mem:/ {print $2}')
+MEM_USED=$(free -m | awk '/Mem:/ {print $3}')
+MEM_FREE=$(free -m | awk '/Mem:/ {print $4}')
+MEM_AVAIL=$(free -m | awk '/Mem:/ {print $7}')
+MEM_PERCENT=$(awk "BEGIN {printf \"%.1f\", ($MEM_USED/$MEM_TOTAL)*100}")
+MEM_INT=${MEM_PERCENT%.*}
+SWAP_TOTAL=$(free -m | awk '/Swap:/ {print $2}')
+if [ "$SWAP_TOTAL" -gt 0 ]; then
+    SWAP_USED=$(free -m | awk '/Swap:/ {print $3}')
+    SWAP_FREE=$(free -m | awk '/Swap:/ {print $4}')
+    SWAP_PERCENT=$(awk "BEGIN {printf \"%.1f\", ($SWAP_USED/$SWAP_TOTAL)*100}")
+    SWAP_INFO="已用:${SWAP_USED}MB/总计:${SWAP_TOTAL}MB使用率:(${SWAP_PERCENT}%)"
+else
+    SWAP_USED=0
+    SWAP_FREE=0
+    SWAP_PERCENT="0.0"
+    SWAP_INFO="未开启"
+fi
+while read -r _ DISK_TOTAL DISK_USED DISK_AVAIL _ _; do
+done < <(df -hP | grep -vE '^Filesystem|tmpfs|cdrom|udev|overlay')
 if [[ -n $(sysctl net.ipv4.tcp_congestion_control 2>/dev/null | awk -F ' ' '{print $3}') ]]; then
 bbr=`sysctl net.ipv4.tcp_congestion_control | awk -F ' ' '{print $3}'`
 elif [[ -n $(ping 10.0.0.2 -c 2 | grep ttl) ]]; then
@@ -957,18 +977,26 @@ cat >> "$HOME/agsbx/sb.json" <<EOF
        {
           "action": "sniff"
         },
+        {
+        "rule_set": "geosite-reddit",
+        "outbound": "WARP-OUT"
+      },
        {
         "domain_suffix": [
-          "reddit.com",
-          "redd.it",
-          "redditmedia.com",
-          "redditstatic.com",
-          "redditmail.com",
           "imgur.com",
           "imgurinc.com"
         ],
         "outbound": "warp-out"
        },
+       "rule_set": [
+      {
+        "tag": "geosite-reddit",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://githubusercontent.com",
+        "download_detour": "DIRECT"
+      }
+    ],
        {
         "action": "resolve",
          "strategy": "${sbyx}"
@@ -1697,19 +1725,22 @@ sendip="162.159.192.1"
 xendip="162.159.192.1"
 fi
 echo
-echo "------------------------系统信息--------------------------"
+echo "------------------------系统信息--------------------------------------------------"
 echo "系统版本：$op"
 echo "内核版本: $version"
 echo "系统虚拟化类型: $vi"
 echo "CPU 型号: ${cpu_model}"
 echo "CPU 架构：$cpu"
-echo "CPU 逻辑核心数: ${cpu_cores} 核"
+echo "CPU 逻辑核心数: ${cpu_cores}核"
 echo "CPU 当前主频: ${cpu_freq}"
 echo "CPU 缓存大小: ${cpu_cache}"
-echo "CPU AES-NI 指令支持: ${aes_support}"
+echo "CPU AES-NI指令支持: ${aes_support}"
+echo "RAM 内存使用情况：已用:${MEM_USED}MB/可用:${MEM_AVAIL}MB/总内存:${MEM_TOTAL}MB/内存占用率:${MEM_PERCENT}%"
+echo "Swap 虚拟内存使用情况: ${SWAP_INFO}"
+echo "硬盘使用情况：已用:${DISK_USED}/可用:${DISK_AVAIL}/总容量:${DISK_TOTAL}"
 echo "网络拥塞控制算法: $bbr"
 echo "网络队列调度算法: $qdisc"
-echo "---------------------------------------------------------"
+echo "---------------------------------------------------------------------------------"
 echo
 echo "正在安装Argosbx脚本…………" && sleep 1
 if [ -n "$oap" ]; then
