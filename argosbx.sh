@@ -986,7 +986,7 @@ cat >> "$HOME/agsbx/sb.json" <<EOF
         },
         {
         "rule_set": "geosite-reddit",
-        "outbound": "WARP-OUT"
+        "outbound": "warp-out"
       },
        {
         "domain_suffix": [
