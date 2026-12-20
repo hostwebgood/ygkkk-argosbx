@@ -95,7 +95,15 @@ else
     SWAP_PERCENT="0.0"
     SWAP_INFO="未开启"
 fi
-read -r _ DISK_TOTAL DISK_USED DISK_AVAIL _ _ <<< "$(df -hP / | awk 'NR==2')"
+read -r DISK_TOTAL DISK_USED DISK_AVAIL <<< "$(df -mP | grep -vE '^Filesystem|tmpfs|cdrom|udev|overlay' | awk '
+{
+    t += $2
+    u += $3
+    a += $4
+}
+END {
+    printf "%.1fGB %.1fGB %.1fGB\n", t/1024, u/1024, a/1024
+}')"
 if [[ -n $(sysctl net.ipv4.tcp_congestion_control 2>/dev/null | awk -F ' ' '{print $3}') ]]; then
 bbr=`sysctl net.ipv4.tcp_congestion_control | awk -F ' ' '{print $3}'`
 elif [[ -n $(ping 10.0.0.2 -c 2 | grep ttl) ]]; then
