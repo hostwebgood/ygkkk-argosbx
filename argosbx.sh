@@ -986,24 +986,23 @@ cat >> "$HOME/agsbx/sb.json" <<EOF
         },
        {
         "domain_suffix": [
+          "redd.it",
+          "reddit.app.link",
+          "reddit.com",
+          "reddit.map.fastly.net",
+          "redditblog.com",
+          "reddithelp.com",
+          "redditinc.com",
+          "redditmail.com",
+          "redditmedia.com",
+          "redditspace.com",
+          "redditstatic.com",
+          "redditstatus.com",
           "imgur.com",
           "imgurinc.com"
         ],
         "outbound": "warp-out"
        },
-       {
-        "rule_set": "geosite-reddit",
-        "outbound": "warp-out"
-       },
-       "rule_set": [
-       {
-        "tag": "geosite-reddit",
-        "type": "remote",
-        "format": "binary",
-        "url": "https://githubusercontent.com",
-        "download_detour": "DIRECT"
-       }
-       ],
        {
         "action": "resolve",
          "strategy": "${sbyx}"
