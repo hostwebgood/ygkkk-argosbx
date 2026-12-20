@@ -984,10 +984,6 @@ cat >> "$HOME/agsbx/sb.json" <<EOF
        {
           "action": "sniff"
         },
-        {
-        "rule_set": "geosite-reddit",
-        "outbound": "warp-out"
-      },
        {
         "domain_suffix": [
           "imgur.com",
@@ -995,15 +991,19 @@ cat >> "$HOME/agsbx/sb.json" <<EOF
         ],
         "outbound": "warp-out"
        },
+       {
+        "rule_set": "geosite-reddit",
+        "outbound": "warp-out"
+       },
        "rule_set": [
-      {
+       {
         "tag": "geosite-reddit",
         "type": "remote",
         "format": "binary",
         "url": "https://githubusercontent.com",
         "download_detour": "DIRECT"
-      }
-    ],
+       }
+       ],
        {
         "action": "resolve",
          "strategy": "${sbyx}"
